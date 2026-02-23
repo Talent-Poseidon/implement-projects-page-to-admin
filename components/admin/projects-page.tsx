@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Button, TextInput, Table } from "@mantine/core";
+import { Button, TextInput } from "@mantine/core";
+import { DatePicker } from "@mantine/dates";
 import { useRouter } from "next/navigation";
 import { createProject, getProjects } from "@/lib/admin/project-actions";
+import ProjectList from "./project-list";
 
 interface Project {
   id: string;
@@ -26,6 +28,10 @@ export function ProjectsPage() {
   }, []);
 
   const handleAddProject = async () => {
+    if (new Date(newProject.startDate) > new Date(newProject.endDate)) {
+      alert("End date cannot be before start date.");
+      return;
+    }
     const project = await createProject(newProject.name, newProject.startDate, newProject.endDate);
     setProjects([...projects, project]);
     setNewProject({ name: "", startDate: "", endDate: "" });
@@ -40,36 +46,19 @@ export function ProjectsPage() {
           value={newProject.name}
           onChange={(e) => setNewProject({ ...newProject, name: e.currentTarget.value })}
         />
-        <TextInput
+        <DatePicker
           placeholder="Start Date"
-          value={newProject.startDate}
-          onChange={(e) => setNewProject({ ...newProject, startDate: e.currentTarget.value })}
+          value={new Date(newProject.startDate)}
+          onChange={(date) => setNewProject({ ...newProject, startDate: date.toISOString() })}
         />
-        <TextInput
+        <DatePicker
           placeholder="End Date"
-          value={newProject.endDate}
-          onChange={(e) => setNewProject({ ...newProject, endDate: e.currentTarget.value })}
+          value={new Date(newProject.endDate)}
+          onChange={(date) => setNewProject({ ...newProject, endDate: date.toISOString() })}
         />
         <Button onClick={handleAddProject}>Add Project</Button>
       </div>
-      <Table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Start Date</th>
-            <th>End Date</th>
-          </tr>
-        </thead>
-        <tbody>
-          {projects.map((project) => (
-            <tr key={project.id}>
-              <td>{project.name}</td>
-              <td>{project.startDate}</td>
-              <td>{project.endDate}</td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
+      <ProjectList projects={projects} />
     </div>
   );
 }
